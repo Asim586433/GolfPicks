@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0f0a">
+<meta name="description" content="GolfPicks — Skill-based golf contest platform">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>GolfPicks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0f0a;--surface:#111a11;--card:#162016;--elevated:#1c2a1c;
+  --fairway-300:#6ee7a0;--fairway-400:#34d472;--fairway-500:#16a34a;--fairway-600:#15803d;--fairway-700:#166534;--fairway-800:#14532d;--fairway-900:#0a3d1c;
+  --gold:#d4a843;--gold-light:#e8c547;
+  --sand:#f0ece4;--sand-40:rgba(240,236,228,.4);--sand-60:rgba(240,236,228,.6);
+  --red:#ef4444;--red-dim:rgba(239,68,68,.15);--red-border:rgba(239,68,68,.3);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,.15);
+  --yellow:#facc15;--yellow-dim:rgba(250,204,21,.12);
+  --font-d:'Instrument Serif',serif;--font-m:'DM Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-m);background:var(--bg);color:var(--sand);-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--elevated);border-radius:3px}
+::selection{background:rgba(22,163,74,.3);color:var(--sand)}
+
+/* Grain */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.025;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes toastIn{from{transform:translateY(20px) scale(.95);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes toastOut{from{transform:translateY(0) scale(1);opacity:1}to{transform:translateY(-10px) scale(.95);opacity:0}}
+.anim-fu{animation:fadeUp .5s ease forwards}
+.anim-fi{animation:fadeIn .4s ease forwards}
+.anim-si{animation:slideIn .35s ease forwards}
+.anim-pop{animation:pop .35s cubic-bezier(.34,1.56,.64,1) forwards}
+
+/* Layout */
+.wrap{max-width:1100px;margin:0 auto;padding:0 1.25rem}
+.hidden{display:none!important}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(10,61,28,.3);background:rgba(10,15,10,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.hdr-in{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:.5rem}
+.logo svg{width:26px;height:26px;color:var(--gold)}
+.logo span{font-family:var(--font-d);font-size:1.4rem;letter-spacing:-.02em}
+.nav{display:flex;align-items:center;gap:1.25rem;font-size:.8rem}
+.nav a,.nav button{color:var(--sand-60);transition:color .2s}
+.nav a:hover,.nav button:hover{color:var(--sand)}
+.nav .active{color:var(--sand)}
+.nav .gold{color:var(--gold)}
+.nav .btn-primary{background:var(--fairway-600);color:#fff;padding:.45rem 1rem;border-radius:.5rem;transition:background .2s}
+.nav .btn-primary:hover{background:var(--fairway-500)}
+.mob-btn{display:none;background:none;border:none;color:var(--sand-60)}
+.mob-menu{display:none;flex-direction:column;gap:.5rem;padding:.75rem 0;border-top:1px solid rgba(10,61,28,.2)}
+.mob-menu a,.mob-menu button{padding:.5rem 0;color:var(--sand-60);text-align:left}
+
+/* Cards */
+.card{border-radius:.75rem;border:1px solid rgba(10,61,28,.25);background:var(--card);padding:1.25rem;transition:all .25s}
+.card:hover{border-color:rgba(22,101,52,.35);box-shadow:0 8px 30px rgba(10,61,28,.12)}
+.card-sm{padding:1rem}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.6rem 1.25rem;border-radius:.5rem;font-size:.82rem;font-weight:500;transition:all .2s;white-space:nowrap}
+.btn-p{background:var(--fairway-600);color:#fff;box-shadow:0 4px 14px rgba(22,163,74,.2)}
+.btn-p:hover{background:var(--fairway-500);transform:translateY(-1px)}
+.btn-s{background:var(--elevated);border:1px solid rgba(10,61,28,.35);color:var(--sand)}
+.btn-s:hover{border-color:rgba(22,101,52,.5)}
+.btn-g{color:var(--sand-60)}
+.btn-g:hover{color:var(--sand);background:var(--elevated)}
+.btn-d{background:var(--red-dim);border:1px solid var(--red-border);color:var(--red)}
+.btn-d:hover{background:rgba(239,68,68,.25)}
+.btn-lg{padding:.75rem 1.75rem;font-size:.9rem}
+.btn-sm{padding:.35rem .75rem;font-size:.75rem}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* Inputs */
+.ig{margin-bottom:1rem}
+.ig label{display:block;font-size:.75rem;color:var(--sand-60);margin-bottom:.35rem}
+.iw{position:relative}
+.iw svg{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sand-40);pointer-events:none}
+.inp{width:100%;border-radius:.5rem;border:1px solid rgba(10,61,28,.25);background:var(--elevated);padding:.6rem .85rem;font-size:.82rem;color:var(--sand);outline:none;transition:border-color .2s}
+.inp:focus{border-color:var(--fairway-600)}
+.inp-pl{padding-left:2.5rem}
+.inp::placeholder{color:var(--sand-40)}
+textarea.inp{resize:none;min-height:80px}
+select.inp{appearance:none;cursor:pointer}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:.15rem .6rem;border-radius:9999px;font-size:.7rem;font-weight:500}
+.badge-green{background:rgba(22,163,74,.12);color:var(--fairway-400);border:1px solid rgba(22,163,74,.2)}
+.badge-gold{background:rgba(212,168,67,.1);color:var(--gold);border:1px solid rgba(212,168,67,.2)}
+.badge-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(96,165,250,.2)}
+.badge-yellow{background:var(--yellow-dim);color:var(--yellow);border:1px solid rgba(250,204,21,.2)}
+.badge-gray{background:rgba(120,113,108,.15);color:#a8a29e;border:1px solid rgba(120,113,108,.2)}
+.badge-red{background:var(--red-dim);color:var(--red);border:1px solid var(--red-border)}
+
+/* Toast */
+.toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:10000;display:flex;flex-direction:column;gap:.5rem}
+.toast{padding:.75rem 1.25rem;border-radius:.6rem;font-size:.8rem;animation:toastIn .3s ease;display:flex;align-items:center;gap:.5rem;min-width:280px;max-width:380px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+.toast-success{background:var(--card);border:1px solid rgba(22,163,74,.3);color:var(--fairway-300)}
+.toast-error{background:var(--card);border:1px solid var(--red-border);color:var(--red)}
+.toast-info{background:var(--card);border:1px solid rgba(96,165,250,.3);color:var(--blue)}
+
+/* Pages */
+.page{padding:2rem 0;min-height:70vh}
+.page-title{font-family:var(--font-d);font-size:2.2rem;margin-bottom:.25rem}
+.page-sub{font-size:.82rem;color:var(--sand-60);margin-bottom:2rem}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding:5rem 0 4rem}
+.hero::before{content:'';position:absolute;top:-30%;left:15%;width:500px;height:500px;background:radial-gradient(circle,rgba(22,163,74,.08),transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-20%;right:10%;width:400px;height:400px;background:radial-gradient(circle,rgba(212,168,67,.04),transparent 70%);pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .9rem;border-radius:9999px;border:1px solid rgba(14,83,45,.4);background:rgba(10,61,28,.2);font-size:.72rem;color:var(--fairway-400);margin-bottom:2rem}
+.hero-tag .dot{width:6px;height:6px;border-radius:50%;background:var(--fairway-400);animation:pulse 2s infinite}
+.hero h1{font-family:var(--font-d);font-size:clamp(2.5rem,6vw,4.5rem);line-height:.95;margin-bottom:1.25rem;max-width:650px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{font-size:1rem;color:var(--sand-60);max-width:520px;line-height:1.6;margin-bottom:2rem}
+.hero-btns{display:flex;flex-wrap:wrap;gap:.75rem}
+
+/* Grid */
+.g-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.g-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+.g-5{display:grid;grid-template-columns:repeat(5,1fr);gap:.75rem}
+.g-4{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+
+/* Stats row */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.stat{display:flex;align-items:center;gap:.85rem}
+.stat-icon{width:40px;height:40px;border-radius:.5rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.stat-icon svg{width:20px;height:20px}
+.stat-val{font-family:var(--font-d);font-size:1.6rem;line-height:1}
+.stat-lbl{font-size:.7rem;color:var(--sand-40)}
+
+/* Leaderboard */
+.lb-row{width:100%;text-align:left;padding:1rem 1.25rem;border-radius:.75rem;border:1px solid rgba(10,61,28,.15);background:var(--card);transition:all .2s;margin-bottom:.5rem;cursor:pointer}
+.lb-row:hover{background:var(--elevated)}
+.lb-row.top3{border-color:rgba(212,168,67,.15);background:rgba(212,168,67,.03)}
+.lb-inner{display:flex;align-items:center;justify-content:space-between}
+.lb-left{display:flex;align-items:center;gap:1rem}
+.lb-rank{width:28px;text-align:center}
+.lb-rank svg{width:22px;height:22px}
+.lb-rank span{font-size:.82rem;color:var(--sand-40);font-family:var(--font-m)}
+.lb-right{text-align:right}
+.lb-score{font-family:var(--font-d);font-size:1.5rem}
+.lb-pts{font-size:.7rem;color:var(--sand-40)}
+.lb-picks{margin-top:.75rem;padding-top:.75rem;border-top:1px solid rgba(10,61,28,.15);display:grid;grid-template-columns:1fr 1fr;gap:.35rem .75rem;font-size:.72rem}
+.lb-pick{display:flex;justify-content:space-between}
+.lb-pick-name{color:var(--sand-60)}
+.lb-pick-score{color:var(--fairway-400);font-family:var(--font-m)}
+
+/* Golfer select */
+.golfer-opt{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border-radius:.5rem;border:1px solid rgba(10,61,28,.15);background:var(--card);transition:all .2s;cursor:pointer;animation:fadeUp .4s ease both}
+.golfer-opt:hover{border-color:rgba(22,101,52,.35)}
+.golfer-opt.sel{border-color:var(--fairway-500);background:rgba(22,163,74,.06);box-shadow:0 2px 12px rgba(22,163,74,.1)}
+.golfer-opt.dis{opacity:.35;cursor:not-allowed}
+.golfer-info p{font-size:.82rem;font-weight:500}
+.golfer-info span{font-size:.7rem;color:var(--sand-40)}
+.golfer-check{width:24px;height:24px;border-radius:50%;border:2px solid rgba(10,61,28,.3);display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.golfer-opt.sel .golfer-check{border-color:var(--fairway-500);background:var(--fairway-500);color:#fff}
+
+/* Progress bar */
+.prog-bar{display:flex;gap:4px}
+.prog-dot{height:6px;flex:1;border-radius:3px;background:var(--elevated);transition:background .3s}
+.prog-dot.filled{background:var(--fairway-500)}
+
+/* Table */
+.tbl{width:100%;font-size:.8rem;border-collapse:collapse}
+.tbl th{text-align:left;padding:.6rem .5rem;color:var(--sand-40);font-weight:400;border-bottom:1px solid rgba(10,61,28,.2);font-size:.72rem}
+.tbl td{padding:.6rem .5rem;border-bottom:1px solid rgba(10,61,28,.1)}
+
+/* Countdown */
+.cd{display:flex;gap:.6rem;font-family:var(--font-m)}
+.cd-item{text-align:center}
+.cd-val{font-family:var(--font-d);font-size:1.4rem;color:var(--gold);line-height:1}
+.cd-lbl{font-size:.65rem;color:var(--sand-40);text-transform:uppercase;margin-top:.15rem}
+
+/* Footer */
+.ftr{border-top:1px solid rgba(10,61,28,.15);padding:2rem 0;margin-top:auto}
+.ftr-in{display:flex;align-items:center;justify-content:space-between;font-size:.7rem;color:var(--sand-40)}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9000;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .2s ease}
+.modal{background:var(--surface);border:1px solid rgba(10,61,28,.25);border-radius:1rem;padding:1.75rem;max-width:500px;width:100%;animation:pop .3s ease}
+
+/* Auth page */
+.auth-wrap{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+.auth-box{width:100%;max-width:420px}
+.auth-icon{text-align:center;margin-bottom:1.5rem}
+.auth-icon svg{width:40px;height:40px;color:var(--gold);margin-bottom:.75rem}
+.auth-icon h1{font-family:var(--font-d);font-size:1.8rem}
+.auth-icon p{font-size:.8rem;color:var(--sand-60);margin-top:.35rem}
+.divider{display:flex;align-items:center;gap:.75rem;margin:1rem 0;font-size:.72rem;color:var(--sand-40)}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(10,61,28,.2)}
+
+/* Contest card */
+.cc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.75rem}
+.cc-title{font-family:var(--font-d);font-size:1.2rem;margin-bottom:.35rem;transition:color .2s}
+.cc-desc{font-size:.75rem;color:var(--sand-60);margin-bottom:.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cc-meta{display:flex;align-items:center;gap:.4rem;font-size:.7rem;color:var(--sand-40);margin-bottom:.75rem}
+.cc-foot{display:flex;align-items:center;justify-content:space-between}
+.cc-link{display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--fairway-400);transition:color .2s}
+.cc-link:hover{color:var(--fairway-300)}
+.cc-link svg{width:16px;height:16px;transition:transform .2s}
+.card:hover .cc-link svg{transform:translateX(3px)}
+
+/* Section */
+.sec-title{font-family:var(--font-d);font-size:1.6rem;margin-bottom:1.25rem}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+
+/* Responsive */
+@media(max-width:768px){
+  .g-3,.g-5,.g-4{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:1fr}
+  .nav{display:none}
+  .mob-btn{display:block}
+  .mob-menu.open{display:flex}
+  .hero h1{font-size:2.5rem}
+  .hero{padding:3rem 0 2.5rem}
+  .lb-picks{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .g-3,.g-2,.g-5,.g-4{grid-template-columns:1fr}
+  .cd{gap:.4rem}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     TOAST CONTAINER
+     ═══════════════════════════════════════════════════════ -->
+<div class="toast-container" id="toasts"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     HEADER
+     ═══════════════════════════════════════════════════════ -->
+<header class="hdr">
+  <div class="hdr-in wrap">
+    <a href="#" onclick="navigate('home');return false" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+      <span>GolfPicks</span>
+    </a>
+    <nav class="nav" id="navDesktop"></nav>
+    <button class="mob-btn" onclick="toggleMobile()">
+      <svg id="menuIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="mob-menu wrap" id="mobMenu"></div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════
+     MAIN CONTENT AREA
+     ═══════════════════════════════════════════════════════ -->
+<main id="app"></main>
+
+<!-- ═══════════════════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════════════════ -->
+<footer class="ftr">
+  <div class="ftr-in wrap">
+    <span>&copy; <span id="yr"></span> GolfPicks. Skill-based contest platform.</span>
+    <span>Single-file demo &middot; localStorage persistence</span>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// ICONS (inline SVG templates)
+// ═══════════════════════════════════════════════════════
+const IC={
+trophy:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+medal:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+award:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+users:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+zap:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+shield:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+arrow:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`,
+arrowL:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>`,
+check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>`,
+clock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+search:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+mail:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22 7 12 13 2 7"/></svg>`,
+lock:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+user:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+plus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+settings:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+bar:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+send:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>`,
+play:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+x:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
+sparkle:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
+edit:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+eye:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+golf:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`,
+};
+
+// ═══════════════════════════════════════════════════════
+// DUMMY DATA
+// ═══════════════════════════════════════════════════════
+const GOLFERS=[
+  {id:'g001',name:'Scottie Scheffler',country:'USA',rank:1,odds:'5/1'},
+  {id:'g002',name:'Rory McIlroy',country:'NIR',rank:2,odds:'8/1'},
+  {id:'g003',name:'Jon Rahm',country:'ESP',rank:3,odds:'10/1'},
+  {id:'g004',name:'Viktor Hovland',country:'NOR',rank:4,odds:'12/1'},
+  {id:'g005',name:'Xander Schauffele',country:'USA',rank:5,odds:'14/1'},
+  {id:'g006',name:'Collin Morikawa',country:'USA',rank:6,odds:'16/1'},
+  {id:'g007',name:'Wyndham Clark',country:'USA',rank:7,odds:'18/1'},
+  {id:'g008',name:'Patrick Cantlay',country:'USA',rank:8,odds:'20/1'},
+  {id:'g009',name:'Matt Fitzpatrick',country:'ENG',rank:9,odds:'22/1'},
+  {id:'g010',name:'Brian Harman',country:'USA',rank:10,odds:'25/1'},
+  {id:'g011',name:'Tommy Fleetwood',country:'ENG',rank:11,odds:'28/1'},
+  {id:'g012',name:'Max Homa',country:'USA',rank:12,odds:'30/1'},
+  {id:'g013',name:'Jordan Spieth',country:'USA',rank:13,odds:'33/1'},
+  {id:'g014',name:'Hideki Matsuyama',country:'JPN',rank:14,odds:'35/1'},
+  {id:'g015',name:'Tony Finau',country:'USA',rank:15,odds:'35/1'},
+  {id:'g016',name:'Cameron Smith',country:'AUS',rank:16,odds:'40/1'},
+  {id:'g017',name:'Will Zalatoris',country:'USA',rank:17,odds:'40/1'},
+  {id:'g018',name:'Justin Thomas',country:'USA',rank:18,odds:'45/1'},
+  {id:'g019',name:'Shane Lowry',country:'IRL',rank:19,odds:'50/1'},
+  {id:'g020',name:'Jason Day',country:'AUS',rank:20,odds:'50/1'},
+  {id:'g021',name:'Sungjae Im',country:'KOR',rank:21,odds:'55/1'},
+  {id:'g022',name:'Tyrrell Hatton',country:'ENG',rank:22,odds:'60/1'},
+  {id:'g023',name:'Sam Burns',country:'USA',rank:23,odds:'60/1'},
+  {id:'g024',name:'Min Woo Lee',country:'AUS',rank:24,odds:'65/1'},
+  {id:'g025',name:'Cameron Young',country:'USA',rank:25,odds:'70/1'},
+];
+
+const SCORE_MAP={1:100,2:80,3:65,4:55,5:50,6:40,7:35,8:30,9:25,10:20,11:15,12:14,13:13,14:12,15:11,16:10,17:9,18:8,19:7,20:6};
+function posScore(p){return p===null?0:SCORE_MAP[p]??5}
+
+// ═══════════════════════════════════════════════════════
+// DATA STORE (localStorage-backed)
+// ═══════════════════════════════════════════════════════
+const DB={
+  get(k,d=null){try{const v=localStorage.getItem('gp_'+k);return v?JSON.parse(v):d}catch{return d}},
+  set(k,v){localStorage.setItem('gp_'+k,JSON.stringify(v))},
+  del(k){localStorage.removeItem('gp_'+k)},
+};
+
+function uid(){return 'id_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8)}
+
+// Seed data on first load
+function seedData(){
+  if(DB.get('seeded'))return;
+  const now=Date.now();
+  const contests=[
+    {id:uid(),title:'Masters 2026 — Pick 5',description:'Select 5 golfers for The Masters. Scored by finishing position with bonuses for top-10 finishes and eagles.',deadline:new Date(now+7*864e5).toISOString(),status:'open',maxPicks:5,createdAt:new Date(now-864e5).toISOString()},
+    {id:uid(),title:'US Open 2026 — Pick 5',description:'Pick your 5 golfers for the US Open at Pinehurst. Standard scoring applies.',deadline:new Date(now-2*864e5).toISOString(),status:'in_progress',maxPicks:5,createdAt:new Date(now-5*864e5).toISOString()},
+    {id:uid(),title:'The Open Championship 2026',description:'Links golf at its finest. Pick 5 golfers to conquer Royal Troon.',deadline:new Date(now+30*864e5).toISOString(),status:'draft',maxPicks:5,createdAt:new Date(now-864e5).toISOString()},
+    {id:uid(),title:'PGA Championship 2025',description:'The season finale. Your last chance to climb the all-time leaderboard.',deadline:new Date(now-10*864e5).toISOString(),status:'completed',maxPicks:5,createdAt:new Date(now-30*864e5).toISOString()},
+  ];
+  DB.set('contests',contests);
+  DB.set('users',[]);
+  DB.set('submissions',[]);
+  DB.set('scores',[]);
+  DB.set('seeded',true);
+}
+seedData();
+
+// ═══════════════════════════════════════════════════════
+// AUTH (simulated — localStorage)
+// ═══════════════════════════════════════════════════════
+function getCurrentUser(){return DB.get('currentUser',null)}
+function setCurrentUser(u){DB.set('currentUser',u)}
+function signOut(){DB.del('currentUser');navigate('home');renderNav();toast('Signed out','info')}
+
+function signUp(email,password,displayName){
+  const users=DB.get('users',[]);
+  if(users.find(u=>u.email===email))return{error:'Email already registered'};
+  const user={id:uid(),email,password,displayName,role:users.length===0?'admin':'user',phone:'',createdAt:new Date().toISOString()};
+  users.push(user);DB.set('users',users);
+  setCurrentUser({...user});renderNav();
+  toast('Account created! Welcome, '+displayName,'success');
+  return{user};
+}
+
+function signIn(email,password){
+  const users=DB.get('users',[]);
+  const user=users.find(u=>u.email===email&&u.password===password);
+  if(!user)return{error:'Invalid email or password'};
+  setCurrentUser({...user});renderNav();
+  toast('Welcome back, '+user.displayName,'success');
+  return{user};
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST SYSTEM
+// ═══════════════════════════════════════════════════════
+function toast(msg,type='info'){
+  const c=document.getElementById('toasts');
+  const t=document.createElement('div');
+  t.className='toast toast-'+type;
+  t.innerHTML=`<span>${type==='success'?IC.check:type==='error'?IC.x:IC.sparkle}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.animation='toastOut .3s ease forwards';setTimeout(()=>t.remove(),300)},3500);
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION (SPA routing)
+// ═══════════════════════════════════════════════════════
+let currentPage='home';
+let pageData={};
+
+function navigate(page,data={}){
+  currentPage=page;pageData=data;
+  renderPage();renderNav();
+  window.scrollTo({top:0,behavior:'smooth'});
+  document.getElementById('mobMenu').classList.remove('open');
+}
+
+function toggleMobile(){
+  document.getElementById('mobMenu').classList.toggle('open');
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER NAV
+// ═══════════════════════════════════════════════════════
+function renderNav(){
+  const user=getCurrentUser();
+  const isAdmin=user?.role==='admin';
+  let desk='',mob='';
+
+  if(user){
+    desk+=`<a href="#" onclick="navigate('dashboard');return false" class="${currentPage==='dashboard'?'active':''}">Dashboard</a>`;
+    desk+=`<a href="#" onclick="navigate('leaderboard');return false" class="${currentPage==='leaderboard'?'active':''}">Leaderboard</a>`;
+    if(isAdmin)desk+=`<a href="#" onclick="navigate('admin');return false" class="gold ${currentPage==='admin'?'active':''}">Admin</a>`;
+    desk+=`<button onclick="signOut()" style="color:var(--sand-60);font-size:.8rem">Sign Out</button>`;
+
+    mob+=`<a href="#" onclick="navigate('dashboard');return false">Dashboard</a>`;
+    mob+=`<a href="#" onclick="navigate('leaderboard');return false">Leaderboard</a>`;
+    if(isAdmin)mob+=`<a href="#" onclick="navigate('admin');return false" style="color:var(--gold)">Admin</a>`;
+    mob+=`<button onclick="signOut()">Sign Out</button>`;
+  }else{
+    desk+=`<a href="#" onclick="navigate('login');return false">Sign In</a>`;
+    desk+=`<a href="#" onclick="navigate('signup');return false" class="btn-primary">Get Started</a>`;
+    mob+=`<a href="#" onclick="navigate('login');return false">Sign In</a>`;
+    mob+=`<a href="#" onclick="navigate('signup');return false" style="color:var(--fairway-400)">Get Started</a>`;
+  }
+
+  document.getElementById('navDesktop').innerHTML=desk;
+  document.getElementById('mobMenu').innerHTML=mob;
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER PAGES
+// ═══════════════════════════════════════════════════════
+function renderPage(){
+  const app=document.getElementById('app');
+  const pages={home:pgHome,login:pgLogin,signup:pgSignup,dashboard:pgDashboard,contest:pgContest,submit:pgSubmit,leaderboard:pgLeaderboard,admin:pgAdmin,adminContest:pgAdminContest,adminSubmissions:pgAdminSubmissions};
+  const fn=pages[currentPage]||pgHome;
+  app.innerHTML=fn();
+  if(typeof afterRender==='function'){afterRender();afterRender=null}
+}
+
+let afterRender=null;
+
+// ─── HOME ─────────────────────────────────────────────
+function pgHome(){
+  const contests=DB.get('contests',[]).filter(c=>['open','in_progress'].includes(c.status)).slice(0,3);
+  return`
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-tag"><span class="dot"></span> Season 2026 is live</div>
+      <h1 class="anim-fu">Pick your golfers.<br><em>Climb the board.</em></h1>
+      <p class="anim-fu" style="animation-delay:.1s">A skill-based golf contest platform. Select your picks before the deadline, compete in real-time, and prove you know the game.</p>
+      <div class="hero-btns anim-fu" style="animation-delay:.2s">
+        <button class="btn btn-p btn-lg" onclick="navigate('signup')">Start Competing ${IC.arrow}</button>
+        <button class="btn btn-s btn-lg" onclick="navigate('leaderboard')">View Leaderboard</button>
+      </div>
+    </section>
+
+    ${contests.length?`
+    <section style="margin-bottom:3rem">
+      <h2 class="sec-title">Active Contests</h2>
+      <div class="g-3">
+        ${contests.map(c=>`
+        <div class="card" onclick="navigate('contest',{id:'${c.id}'})" style="cursor:pointer">
+          <div class="cc-head">
+            <span class="badge ${c.status==='open'?'badge-green':'badge-blue'}">${statusLabel(c.status)}</span>
+          </div>
+          <div class="cc-title">${c.title}</div>
+          <div class="cc-desc">${c.description||''}</div>
+          <div class="cc-meta">${IC.clock} Closes ${timeAgo(c.deadline)}</div>
+          <div class="cc-foot">
+            <span style="font-size:.7rem;color:var(--sand-40)">Pick ${c.maxPicks} golfers</span>
+            <span class="cc-link">Enter Now ${IC.arrow}</span>
+          </div>
+        </div>`).join('')}
+      </div>
+    </section>`:''}
+
+    <section style="margin-bottom:3rem">
+      <div class="g-4">
+        ${[{icon:IC.trophy,t:'Skill-Based',d:'Your golf knowledge determines your rank.'},{icon:IC.zap,t:'Real-Time',d:'Live leaderboard updates as results come in.'},{icon:IC.users,t:'Compete',d:'Join contests and compete against the field.'},{icon:IC.shield,t:'Fair Play',d:'Server-enforced deadlines. No last-second cheating.'}].map(f=>`
+        <div class="card" style="text-align:center">
+          <div style="margin:0 auto .75rem;width:36px;height:36px;color:var(--gold)">${f.icon}</div>
+          <div style="font-family:var(--font-d);font-size:1.1rem;margin-bottom:.35rem">${f.t}</div>
+          <div style="font-size:.72rem;color:var(--sand-60)">${f.d}</div>
+        </div>`).join('')}
+      </div>
+    </section>
+
+    <section style="margin-bottom:3rem">
+      <h2 class="sec-title">Featured Golfers</h2>
+      <div class="g-5">
+        ${GOLFERS.slice(0,10).map(g=>`
+        <div class="card card-sm" style="text-align:center">
+          <div style="font-size:.82rem;font-weight:500">${g.name}</div>
+          <div style="font-size:.68rem;color:var(--sand-40);margin-top:.2rem">#${g.rank} &middot; ${g.country}</div>
+        </div>`).join('')}
+      </div>
+    </section>
+  </div>`;
+}
+
+// ─── LOGIN ────────────────────────────────────────────
+function pgLogin(){
+  return`
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-icon">
+        ${IC.trophy}
+        <h1>Welcome back</h1>
+        <p>Sign in to your GolfPicks account</p>
+      </div>
+      <div class="card">
+        <form onsubmit="handleLogin(event)">
+          <div class="ig">
+            <label>Email</label>
+            <div class="iw">
+              <span style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sand-40)">${IC.mail}</span>
+              <input type="email" class="inp inp-pl" placeholder="you@example.com" id="loginEmail" required>
+            </div>
+          </div>
+          <div class="ig">
+            <label>Password</label>
+            <div class="iw">
+              <span style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sand-40)">${IC.lock}</span>
+              <input type="password" class="inp inp-pl" placeholder="••••••••" id="loginPass" required>
+            </div>
+          </div>
+          <div id="loginErr" class="hidden" style="border-radius:.5rem;border:1px solid var(--red-border);background:var(--red-dim);padding:.6rem .85rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+          <button type="submit" class="btn btn-p" style="width:100%">Sign In</button>
+          <div class="divider">or</div>
+          <button type="button" class="btn btn-s" style="width:100%" onclick="handleMagicLink()">${IC.sparkle} Send Magic Link</button>
+        </form>
+        <p style="text-align:center;font-size:.78rem;color:var(--sand-40);margin-top:1.25rem">Don't have an account? <a href="#" onclick="navigate('signup');return false" style="color:var(--fairway-400)">Sign up</a></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const email=document.getElementById('loginEmail').value;
+  const pass=document.getElementById('loginPass').value;
+  const r=signIn(email,pass);
+  if(r.error){document.getElementById('loginErr').textContent=r.error;document.getElementById('loginErr').classList.remove('hidden')}
+  else navigate('dashboard');
+}
+
+function handleMagicLink(){
+  const email=document.getElementById('loginEmail').value;
+  if(!email){toast('Enter your email first','error');return}
+  toast('Magic link sent to '+email+' (simulated)','success');
+}
+
+// ─── SIGNUP ───────────────────────────────────────────
+function pgSignup(){
+  return`
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-icon">
+        ${IC.trophy}
+        <h1>Create your account</h1>
+        <p>Join the competition</p>
+      </div>
+      <div class="card">
+        <form onsubmit="handleSignup(event)">
+          <div class="ig">
+            <label>Display Name</label>
+            <div class="iw">
+              <span style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sand-40)">${IC.user}</span>
+              <input type="text" class="inp inp-pl" placeholder="TigerFan2026" id="signupName" required>
+            </div>
+          </div>
+          <div class="ig">
+            <label>Email</label>
+            <div class="iw">
+              <span style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sand-40)">${IC.mail}</span>
+              <input type="email" class="inp inp-pl" placeholder="you@example.com" id="signupEmail" required>
+            </div>
+          </div>
+          <div class="ig">
+            <label>Password</label>
+            <div class="iw">
+              <span style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sand-40)">${IC.lock}</span>
+              <input type="password" class="inp inp-pl" placeholder="Min 6 characters" id="signupPass" minlength="6" required>
+            </div>
+          </div>
+          <div id="signupErr" class="hidden" style="border-radius:.5rem;border:1px solid var(--red-border);background:var(--red-dim);padding:.6rem .85rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+          <button type="submit" class="btn btn-p" style="width:100%">Create Account</button>
+        </form>
+        <p style="text-align:center;font-size:.78rem;color:var(--sand-40);margin-top:1.25rem">Already have an account? <a href="#" onclick="navigate('login');return false" style="color:var(--fairway-400)">Sign in</a></p>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleSignup(e){
+  e.preventDefault();
+  const name=document.getElementById('signupName').value;
+  const email=document.getElementById('signupEmail').value;
+  const pass=document.getElementById('signupPass').value;
+  const r=signUp(email,pass,name);
+  if(r.error){document.getElementById('signupErr').textContent=r.error;document.getElementById('signupErr').classList.remove('hidden')}
+  else navigate('dashboard');
+}
+
+// ─── DASHBOARD ────────────────────────────────────────
+function pgDashboard(){
+  const user=getCurrentUser();
+  if(!user){navigate('login');return''}
+  const contests=DB.get('contests',[]);
+  const submissions=DB.get('submissions',[]).filter(s=>s.userId===user.id);
+  const active=contests.filter(c=>['open','in_progress','completed'].includes(c.status));
+  const total=submissions.length;
+  const scored=submissions.filter(s=>s.status==='scored').length;
+  const best=submissions.reduce((m,s)=>Math.max(m,s.totalScore||0),0);
+
+  return`
+  <div class="wrap page">
+    <div style="margin-bottom:2rem">
+      <h1 class="page-title">Welcome back, <em style="color:var(--gold)">${esc(user.displayName)}</em></h1>
+      <p class="page-sub" style="margin-bottom:0">Here's your season overview</p>
+    </div>
+
+    <div class="stats">
+      <div class="card stat">
+        <div class="stat-icon" style="background:rgba(22,163,74,.1)">${IC.send}</div>
+        <div><div class="stat-val">${total}</div><div class="stat-lbl">Total Entries</div></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-icon" style="background:rgba(212,168,67,.08)">${IC.bar}</div>
+        <div><div class="stat-val">${scored}</div><div class="stat-lbl">Scored</div></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-icon" style="background:rgba(22,163,74,.1)">${IC.trophy}</div>
+        <div><div class="stat-val">${best}</div><div class="stat-lbl">Best Score</div></div>
+      </div>
+    </div>
+
+    <section style="margin-bottom:2.5rem">
+      <div class="sec-head"><h2 class="sec-title" style="margin-bottom:0">Active Contests</h2></div>
+      ${active.length?`<div class="g-3">
+        ${active.map(c=>{
+          const subCount=DB.get('submissions',[]).filter(s=>s.contestId===c.id).length;
+          return`
+          <div class="card" onclick="navigate('contest',{id:'${c.id}'})" style="cursor:pointer">
+            <div class="cc-head">
+              <span class="badge ${c.status==='open'?'badge-green':c.status==='completed'?'badge-gold':c.status==='in_progress'?'badge-blue':'badge-yellow'}">${statusLabel(c.status)}</span>
+              <span style="font-size:.7rem;color:var(--sand-40);display:flex;align-items:center;gap:.25rem">${IC.users} ${subCount}</span>
+            </div>
+            <div class="cc-title">${esc(c.title)}</div>
+            <div class="cc-desc">${esc(c.description||'')}</div>
+            <div class="cc-meta">${IC.clock} ${new Date(c.deadline)<new Date()?'Closed':'Closes'} ${timeAgo(c.deadline)}</div>
+            <div class="cc-foot">
+              <span style="font-size:.7rem;color:var(--sand-40)">Pick ${c.maxPicks} golfers</span>
+              <span class="cc-link">${c.status==='open'?'Enter Now':'View'} ${IC.arrow}</span>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`:`<div class="card" style="text-align:center;padding:2.5rem"><p style="color:var(--sand-40)">No active contests right now.</p></div>`}
+    </section>
+
+    <section>
+      <h2 class="sec-title">Your Submissions</h2>
+      ${submissions.length?`<div style="display:flex;flex-direction:column;gap:.5rem">
+        ${submissions.map(s=>{
+          const contest=contests.find(c=>c.id===s.contestId);
+          return`
+          <div class="card" style="cursor:pointer" onclick="navigate('contest',{id:'${s.contestId}'})">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div>
+                <div style="font-weight:500;font-size:.85rem">${esc(contest?.title||'Unknown')}</div>
+                <div style="font-size:.7rem;color:var(--sand-40);margin-top:.2rem">${(s.picks||[]).map(p=>p.golferName).join(', ')}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:.75rem">
+                <span class="badge ${s.status==='scored'?'badge-green':s.status==='confirmed'?'badge-blue':'badge-gray'}">${s.status}</span>
+                ${s.status==='scored'?`<span style="font-family:var(--font-d);font-size:1.3rem;color:var(--gold)">${s.totalScore}</span>`:''}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`:`<div class="card" style="text-align:center;padding:2.5rem"><p style="color:var(--sand-40);margin-bottom:.75rem">You haven't made any picks yet.</p><button class="btn btn-s" onclick="navigate('home')">Browse Contests</button></div>`}
+    </section>
+  </div>`;
+}
+
+// ─── CONTEST DETAIL ───────────────────────────────────
+function pgContest(){
+  const id=pageData.id;
+  const contests=DB.get('contests',[]);
+  const contest=contests.find(c=>c.id===id);
+  if(!contest)return`<div class="wrap page"><p>Contest not found.</p></div>`;
+
+  const user=getCurrentUser();
+  const subs=DB.get('submissions',[]);
+  const subCount=subs.filter(s=>s.contestId===id).length;
+  const userSub=user?subs.find(s=>s.contestId===id&&s.userId===user.id):null;
+  const isOpen=contest.status==='open';
+  const isPast=new Date(contest.deadline)<new Date();
+
+  // Scores for leaderboard
+  const scores=DB.get('scores',[]).filter(s=>s.contestId===id).sort((a,b)=>a.rank-b.rank);
+
+  return`
+  <div class="wrap page" style="max-width:900px">
+    <a href="#" onclick="navigate('dashboard');return false" style="display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--sand-60);margin-bottom:1.5rem">${IC.arrowL} Back</a>
+
+    <div style="margin-bottom:2rem">
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem">
+        <span class="badge ${contest.status==='open'?'badge-green':contest.status==='completed'?'badge-gold':contest.status==='in_progress'?'badge-blue':'badge-yellow'}">${statusLabel(contest.status)}</span>
+        <span style="font-size:.72rem;color:var(--sand-40)">Pick ${contest.maxPicks} golfers</span>
+      </div>
+      <h1 class="page-title">${esc(contest.title)}</h1>
+      ${contest.description?`<p style="color:var(--sand-60);max-width:600px;margin-top:.5rem">${esc(contest.description)}</p>`:''}
+    </div>
+
+    <div class="g-3" style="margin-bottom:2rem">
+      <div class="card stat">
+        <div style="color:var(--gold)">${IC.clock}</div>
+        <div>
+          <div style="font-size:.85rem">${fmtDate(contest.deadline)}</div>
+          <div style="font-size:.7rem;color:var(--sand-40)">${isPast?'Closed':'Closes'} ${timeAgo(contest.deadline)}</div>
+        </div>
+      </div>
+      <div class="card stat">
+        <div style="color:var(--fairway-400)">${IC.users}</div>
+        <div>
+          <div style="font-size:.85rem">${subCount} entries</div>
+          <div style="font-size:.7rem;color:var(--sand-40)">Submitted so far</div>
+        </div>
+      </div>
+      <div class="card stat">
+        <div style="color:var(--fairway-400)">${IC.golf}</div>
+        <div>
+          <div style="font-size:.85rem">${contest.maxPicks} picks</div>
+          <div style="font-size:.7rem;color:var(--sand-40)">Per entry</div>
+        </div>
+      </div>
+    </div>
+
+    ${user&&isOpen&&!isPast?`
+    <div style="margin-bottom:2rem">
+      <button class="btn btn-p btn-lg" onclick="navigate('submit',{id:'${contest.id}'})">${userSub?'Update Your Picks':'Make Your Picks'} ${IC.arrow}</button>
+    </div>`:''}
+
+    ${userSub?`
+    <div class="card" style="margin-bottom:2rem">
+      <div style="font-size:.82rem;font-weight:500;margin-bottom:.75rem">Your Picks</div>
+      <div class="g-5" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">
+        ${(userSub.picks||[]).map(p=>`
+        <div class="card card-sm" style="text-align:center">
+          <div style="font-size:.78rem;font-weight:500">${esc(p.golferName)}</div>
+          ${p.position!=null?`<div style="font-size:.68rem;color:var(--sand-40);margin-top:.2rem">Pos: ${p.position} &middot; ${p.score} pts</div>`:''}
+        </div>`).join('')}
+      </div>
+    </div>`:''}
+
+    ${['in_progress','completed'].includes(contest.status)&&scores.length?`
+    <section>
+      <h2 class="sec-title">Leaderboard</h2>
+      ${scores.map((s,i)=>{
+        const picks=subs.find(sub=>sub.id===s.submissionId)?.picks||[];
+        const isTop3=s.rank<=3;
+        const rankIcon=s.rank===1?IC.trophy:s.rank===2?IC.medal:s.rank===3?IC.award:'';
+        return`
+        <div class="lb-row ${isTop3?'top3':''}" style="animation-delay:${i*60}ms" onclick="this.querySelector('.lb-picks').classList.toggle('hidden')">
+          <div class="lb-inner">
+            <div class="lb-left">
+              <div class="lb-rank">${rankIcon?`<span style="color:${s.rank===1?'var(--gold)':s.rank===2?'#c0c0c0':'#cd7f32'}">${rankIcon}</span>`:`<span>#${s.rank}</span>`}</div>
+              <div>
+                <div style="font-weight:500;font-size:.85rem">${esc(s.displayName)}</div>
+                <div style="font-size:.68rem;color:var(--sand-40)">${picks.length} picks &middot; ${picks.filter(p=>p.position&&p.position<=10).length} top-10s</div>
+              </div>
+            </div>
+            <div class="lb-right">
+              <div class="lb-score" style="color:${s.rank===1?'var(--gold)':'var(--sand)'}">${s.totalScore}</div>
+              <div class="lb-pts">pts</div>
+            </div>
+          </div>
+          ${picks.length?`<div class="lb-picks hidden">
+            ${picks.map(p=>`<div class="lb-pick"><span class="lb-pick-name">${esc(p.golferName)}</span><span class="lb-pick-score">${p.position?'T'+p.position:'MC'} &middot; ${p.score}</span></div>`).join('')}
+          </div>`:''}
+        </div>`;
+      }).join('')}
+    </section>`:''}
+  </div>`;
+}
+
+// ─── SUBMIT PICKS ─────────────────────────────────────
+function pgSubmit(){
+  const id=pageData.id;
+  const user=getCurrentUser();
+  if(!user){navigate('login');return''}
+
+  const contests=DB.get('contests',[]);
+  const contest=contests.find(c=>c.id===id);
+  if(!contest||contest.status!=='open')return`<div class="wrap page"><p>Contest not available for submissions.</p></div>`;
+
+  const isExpired=new Date(contest.deadline)<new Date();
+  if(isExpired)return`<div class="wrap page" style="text-align:center;padding:4rem 0"><div style="color:var(--yellow);margin-bottom:1rem">${IC.clock}</div><h2 style="font-family:var(--font-d);font-size:1.8rem;margin-bottom:.5rem">Entries Closed</h2><p style="color:var(--sand-60)">The submission deadline has passed.</p></div>`;
+
+  const existing=DB.get('submissions',[]).find(s=>s.contestId===id&&s.userId===user.id);
+  const existingPicks=existing?existing.picks.map(p=>p.golferId):[];
+
+  afterRender=()=>{
+    window._submitState={selected:[...existingPicks],contestId:id,maxPicks:contest.maxPicks,deadline:contest.deadline,existingId:existing?.id};
+  };
+
+  return`
+  <div class="wrap page" style="max-width:700px">
+    <a href="#" onclick="navigate('contest',{id:'${id}'});return false" style="display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--sand-60);margin-bottom:1.5rem">${IC.arrowL} Back to Contest</a>
+
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.5rem">
+      <div>
+        <h1 class="page-title" style="font-size:1.8rem">${esc(contest.title)}</h1>
+        <p style="font-size:.8rem;color:var(--sand-60)">Select ${contest.maxPicks} golfers below</p>
+      </div>
+      <div class="cd" id="countdown"></div>
+    </div>
+
+    <!-- Selection summary -->
+    <div class="card" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div style="font-size:.8rem;color:var(--sand-60)">Selected <span style="color:var(--gold);font-weight:500" id="pickCount">0</span> of ${contest.maxPicks}</div>
+      <div class="prog-bar" id="progBar">${Array(contest.maxPicks).fill('<div class="prog-dot"></div>').join('')}</div>
+    </div>
+
+    <!-- Search -->
+    <div style="position:relative;margin-bottom:1rem">
+      <span style="position:absolute;left:.75rem;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--sand-40)">${IC.search}</span>
+      <input type="text" class="inp inp-pl" placeholder="Search golfers..." id="golferSearch" oninput="filterGolfers()">
+    </div>
+
+    <!-- Golfer grid -->
+    <div class="g-2" id="golferGrid" style="margin-bottom:1.5rem">
+      ${GOLFERS.map((g,i)=>`
+      <div class="golfer-opt ${existingPicks.includes(g.id)?'sel':''}" data-id="${g.id}" data-name="${g.name.toLowerCase()}" onclick="toggleGolfer('${g.id}')" style="animation-delay:${i*25}ms">
+        <div class="golfer-info">
+          <p>${esc(g.name)}</p>
+          <span>${g.country} &middot; OWGR #${g.rank} &middot; ${g.odds}</span>
+        </div>
+        <div class="golfer-check">${IC.check}</div>
+      </div>`).join('')}
+    </div>
+
+    <div id="submitErr" class="hidden" style="border-radius:.5rem;border:1px solid var(--red-border);background:var(--red-dim);padding:.6rem .85rem;font-size:.8rem;color:var(--red);margin-bottom:1rem"></div>
+
+    <div style="display:flex;justify-content:flex-end">
+      <button class="btn btn-p btn-lg" id="submitBtn" onclick="submitPicks()" disabled>${existing?'Update Picks':'Submit Picks'}</button>
+    </div>
+  </div>`;
+}
+
+function toggleGolfer(id){
+  const s=window._submitState;if(!s)return;
+  const idx=s.selected.indexOf(id);
+  if(idx>-1){s.selected.splice(idx,1)}
+  else{if(s.selected.length>=s.maxPicks)return;s.selected.push(id)}
+  updateSubmitUI();
+}
+
+function updateSubmitUI(){
+  const s=window._submitState;if(!s)return;
+  document.getElementById('pickCount').textContent=s.selected.length;
+  document.querySelectorAll('.golfer-opt').forEach(el=>{
+    const id=el.dataset.id;
+    el.classList.toggle('sel',s.selected.includes(id));
+    el.classList.toggle('dis',!s.selected.includes(id)&&s.selected.length>=s.maxPicks);
+  });
+  document.querySelectorAll('.prog-dot').forEach((d,i)=>{
+    d.classList.toggle('filled',i<s.selected.length);
+  });
+  document.getElementById('submitBtn').disabled=s.selected.length!==s.maxPicks;
+}
+
+function filterGolfers(){
+  const q=document.getElementById('golferSearch').value.toLowerCase();
+  document.querySelectorAll('.golfer-opt').forEach(el=>{
+    el.style.display=el.dataset.name.includes(q)?'':'none';
+  });
+}
+
+function submitPicks(){
+  const s=window._submitState;if(!s)return;
+  const user=getCurrentUser();if(!user)return;
+
+  // SERVER-SIDE TIME LOCK SIMULATION
+  // In a real app this would be an API call that validates against server time
+  const now=new Date();
+  const deadline=new Date(s.deadline);
+  if(now>deadline){
+    toast('Submission deadline has passed! Server rejected your request.','error');
+    document.getElementById('submitErr').textContent='Submission deadline has passed. Server time: '+now.toISOString();
+    document.getElementById('submitErr').classList.remove('hidden');
+    return;
+  }
+
+  if(s.selected.length!==s.maxPicks){
+    toast('Please select exactly '+s.maxPicks+' golfers','error');
+    return;
+  }
+
+  const submissions=DB.get('submissions',[]);
+  const picks=s.selected.map(gid=>{
+    const g=GOLFERS.find(x=>x.id===gid);
+    return{golferId:gid,golferName:g.name,position:null,score:0};
+  });
+
+  if(s.existingId){
+    const idx=submissions.findIndex(x=>x.id===s.existingId);
+    if(idx>-1){submissions[idx].picks=picks;submissions[idx].submittedAt=new Date().toISOString()}
+  }else{
+    submissions.push({
+      id:uid(),contestId:s.contestId,userId:user.id,
+      status:'confirmed',submittedAt:new Date().toISOString(),
+      totalScore:0,picks
+    });
+  }
+  DB.set('submissions',submissions);
+  toast('Picks submitted! Good luck!','success');
+  navigate('dashboard');
+}
+
+// Countdown timer
+function startCountdown(deadline){
+  const el=document.getElementById('countdown');
+  if(!el)return;
+  function tick(){
+    const diff=Math.max(0,Math.floor((new Date(deadline)-new Date())/1000));
+    if(diff<=0){el.innerHTML='<span style="color:var(--red);font-size:.82rem">Entries Closed</span>';return}
+    const d=Math.floor(diff/86400),h=Math.floor((diff%86400)/3600),m=Math.floor((diff%3600)/60),ss=diff%60;
+    el.innerHTML=`${[{v:d,l:'d'},{v:h,l:'h'},{v:m,l:'m'},{v:ss,l:'s'}].map(x=>`<div class="cd-item"><div class="cd-val">${String(x.v).padStart(2,'0')}</div><div class="cd-lbl">${x.l}</div></div>`).join('')}`;
+    requestAnimationFrame(()=>setTimeout(tick,1000));
+  }
+  tick();
+}
+
+// ─── LEADERBOARD ──────────────────────────────────────
+function pgLeaderboard(){
+  const contests=DB.get('contests',[]).filter(c=>['in_progress','completed'].includes(c.status));
+  const allScores=DB.get('scores',[]);
+  const allSubs=DB.get('submissions',[]);
+
+  return`
+  <div class="wrap page" style="max-width:800px">
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:2rem">
+      <div style="color:var(--gold)">${IC.trophy}</div>
+      <h1 class="page-title">Leaderboard</h1>
+    </div>
+    <p class="page-sub">Real-time rankings across all contests</p>
+
+    ${contests.length?contests.map(contest=>{
+      const scores=allScores.filter(s=>s.contestId===contest.id).sort((a,b)=>a.rank-b.rank);
+      return`
+      <section style="margin-bottom:2.5rem">
+        <h2 class="sec-title">${esc(contest.title)}</h2>
+        ${scores.length?scores.map((s,i)=>{
+          const sub=allSubs.find(x=>x.id===s.submissionId);
+          const picks=sub?.picks||[];
+          const isTop3=s.rank<=3;
+          const rankIcon=s.rank===1?IC.trophy:s.rank===2?IC.medal:s.rank===3?IC.award:'';
+          return`
+          <div class="lb-row ${isTop3?'top3':''}" style="animation:fadeUp .4s ease ${i*60}ms both" onclick="this.querySelector('.lb-picks').classList.toggle('hidden')">
+            <div class="lb-inner">
+              <div class="lb-left">
+                <div class="lb-rank">${rankIcon?`<span style="color:${s.rank===1?'var(--gold)':s.rank===2?'#c0c0c0':'#cd7f32'}">${rankIcon}</span>`:`<span>#${s.rank}</span>`}</div>
+                <div>
+                  <div style="font-weight:500;font-size:.85rem">${esc(s.displayName)}</div>
+                  <div style="font-size:.68rem;color:var(--sand-40)">${picks.length} picks &middot; ${picks.filter(p=>p.position&&p.position<=10).length} top-10s</div>
+                </div>
+              </div>
+              <div class="lb-right">
+                <div class="lb-score" style="color:${s.rank===1?'var(--gold)':'var(--sand)'}">${s.totalScore}</div>
+                <div class="lb-pts">pts</div>
+              </div>
+            </div>
+            ${picks.length?`<div class="lb-picks hidden">
+              ${picks.map(p=>`<div class="lb-pick"><span class="lb-pick-name">${esc(p.golferName)}</span><span class="lb-pick-score">${p.position?'T'+p.position:'MC'} &middot; ${p.score}</span></div>`).join('')}
+            </div>`:''}
+          </div>`;
+        }).join(''):'<div class="card" style="text-align:center;padding:2rem"><p style="color:var(--sand-40)">No scores yet. Run scoring to generate rankings.</p></div>'}
+      </section>`;
+    }).join(''):'<div class="card" style="text-align:center;padding:3rem"><div style="color:var(--sand-20);margin-bottom:.75rem">${IC.trophy}</div><h3 style="font-family:var(--font-d);font-size:1.3rem;color:var(--sand-60);margin-bottom:.35rem">No scores yet</h3><p style="font-size:.8rem;color:var(--sand-40)">Rankings will appear once contests are scored.</p></div>'}
+  </div>`;
+}
+
+// ─── ADMIN ────────────────────────────────────────────
+function pgAdmin(){
+  const user=getCurrentUser();
+  if(!user||user.role!=='admin'){navigate('dashboard');return''}
+  const contests=DB.get('contests',[]);
+  const users=DB.get('users',[]);
+  const subs=DB.get('submissions',[]);
+
+  return`
+  <div class="wrap page">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-sub" style="margin-bottom:0">Manage contests, users, and scoring</p>
+      </div>
+      <button class="btn btn-p" onclick="navigate('adminContest')">${IC.plus} New Contest</button>
+    </div>
+
+    <div class="stats">
+      <div class="card stat">
+        <div style="color:var(--gold)">${IC.settings}</div>
+        <div><div class="stat-val">${contests.length}</div><div class="stat-lbl">Contests</div></div>
+      </div>
+      <div class="card stat">
+        <div style="color:var(--fairway-400)">${IC.users}</div>
+        <div><div class="stat-val">${users.length}</div><div class="stat-lbl">Users</div></div>
+      </div>
+      <div class="card stat">
+        <div style="color:var(--blue)">${IC.send}</div>
+        <div><div class="stat-val">${subs.length}</div><div class="stat-lbl">Submissions</div></div>
+      </div>
+    </div>
+
+    <section>
+      <h2 class="sec-title">All Contests</h2>
+      <div style="display:flex;flex-direction:column;gap:.5rem">
+        ${contests.map(c=>`
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem">
+            <div>
+              <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.25rem">
+                <span style="font-weight:500;font-size:.85rem">${esc(c.title)}</span>
+                <span class="badge ${c.status==='open'?'badge-green':c.status==='completed'?'badge-gold':c.status==='in_progress'?'badge-blue':c.status==='locked'?'badge-yellow':'badge-gray'}">${statusLabel(c.status)}</span>
+              </div>
+              <div style="font-size:.7rem;color:var(--sand-40)">Deadline: ${timeAgo(c.deadline)} &middot; ${subs.filter(s=>s.contestId===c.id).length} submissions</div>
+            </div>
+            <div style="display:flex;gap:.4rem">
+              <button class="btn btn-s btn-sm" onclick="navigate('adminContest',{id:'${c.id}'})">${IC.edit} Edit</button>
+              <button class="btn btn-g btn-sm" onclick="navigate('adminSubmissions',{id:'${c.id}'})">${IC.eye} Subs</button>
+              ${['in_progress','completed'].includes(c.status)?`<button class="btn btn-g btn-sm" onclick="navigate('contest',{id:'${c.id}'})">${IC.bar}</button>`:''}
+            </div>
+          </div>
+        </div>`).join('')}
+      </div>
+    </section>
+  </div>`;
+}
+
+// ─── ADMIN CONTEST FORM ───────────────────────────────
+function pgAdminContest(){
+  const user=getCurrentUser();
+  if(!user||user.role!=='admin'){navigate('dashboard');return''}
+
+  const id=pageData.id;
+  const contests=DB.get('contests',[]);
+  const c=id?contests.find(x=>x.id===id):null;
+  const isEdit=!!c;
+
+  const now=new Date();
+  const defaultDeadline=new Date(now.getTime()+7*864e5).toISOString().slice(0,16);
+
+  afterRender=()=>{
+    if(c){
+      document.getElementById('cfTitle').value=c.title;
+      document.getElementById('cfDesc').value=c.description||'';
+      document.getElementById('cfDeadline').value=new Date(c.deadline).toISOString().slice(0,16);
+      document.getElementById('cfStatus').value=c.status;
+      document.getElementById('cfMaxPicks').value=c.maxPicks;
+    }
+  };
+
+  return`
+  <div class="wrap page" style="max-width:600px">
+    <a href="#" onclick="navigate('admin');return false" style="display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--sand-60);margin-bottom:1.5rem">${IC.arrowL} Back to Admin</a>
+    <h1 class="page-title" style="font-size:1.8rem;margin-bottom:1.5rem">${isEdit?'Edit':'Create'} Contest</h1>
+
+    <div class="card">
+      <form onsubmit="saveContest(event,'${id||''}')">
+        <div class="ig"><label>Title</label><input type="text" class="inp" id="cfTitle" required placeholder="e.g. Masters 2026 — Pick 5"></div>
+        <div class="ig"><label>Description</label><textarea class="inp" id="cfDesc" rows="3" placeholder="Describe the contest..."></textarea></div>
+        <div class="g-2">
+          <div class="ig"><label>Entry Deadline</label><input type="datetime-local" class="inp" id="cfDeadline" required value="${defaultDeadline}"></div>
+          <div class="ig"><label>Max Picks</label><input type="number" class="inp" id="cfMaxPicks" min="1" max="10" value="5"></div>
+        </div>
+        <div class="ig"><label>Status</label>
+          <select class="inp" id="cfStatus">
+            <option value="draft">Draft</option><option value="open">Open</option><option value="locked">Locked</option><option value="in_progress">In Progress</option><option value="completed">Completed</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem">
+          <button type="button" class="btn btn-g" onclick="navigate('admin')">Cancel</button>
+          <button type="submit" class="btn btn-p">${isEdit?'Update':'Create'} Contest</button>
+        </div>
+      </form>
+    </div>
+  </div>`;
+}
+
+function saveContest(e,editId){
+  e.preventDefault();
+  const contests=DB.get('contests',[]);
+  const data={
+    title:document.getElementById('cfTitle').value,
+    description:document.getElementById('cfDesc').value,
+    deadline:new Date(document.getElementById('cfDeadline').value).toISOString(),
+    status:document.getElementById('cfStatus').value,
+    maxPicks:parseInt(document.getElementById('cfMaxPicks').value)||5,
+  };
+
+  if(editId){
+    const idx=contests.findIndex(c=>c.id===editId);
+    if(idx>-1){Object.assign(contests[idx],data)}
+    toast('Contest updated','success');
+  }else{
+    contests.push({id:uid(),...data,createdAt:new Date().toISOString()});
+    toast('Contest created','success');
+  }
+  DB.set('contests',contests);
+  navigate('admin');
+}
+
+// ─── ADMIN SUBMISSIONS ────────────────────────────────
+function pgAdminSubmissions(){
+  const user=getCurrentUser();
+  if(!user||user.role!=='admin'){navigate('dashboard');return''}
+  const id=pageData.id;
+  const contests=DB.get('contests',[]);
+  const contest=contests.find(c=>c.id===id);
+  if(!contest)return`<div class="wrap page"><p>Contest not found.</p></div>`;
+
+  const subs=DB.get('submissions',[]).filter(s=>s.contestId===id);
+  const users=DB.get('users',[]);
+
+  return`
+  <div class="wrap page" style="max-width:900px">
+    <a href="#" onclick="navigate('admin');return false" style="display:inline-flex;align-items:center;gap:.35rem;font-size:.8rem;color:var(--sand-60);margin-bottom:1.5rem">${IC.arrowL} Back to Admin</a>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h1 class="page-title" style="font-size:1.8rem">${esc(contest.title)}</h1>
+        <p style="font-size:.8rem;color:var(--sand-60)">${subs.length} submissions</p>
+      </div>
+      <button class="btn btn-p" onclick="runScoring('${id}')">${IC.play} Run Scoring</button>
+    </div>
+
+    <div class="card">
+      ${subs.length?`<table class="tbl">
+        <thead><tr><th>User</th><th>Picks</th><th>Status</th><th>Score</th><th>Submitted</th></tr></thead>
+        <tbody>
+          ${subs.map(s=>{
+            const u=users.find(x=>x.id===s.userId);
+            return`<tr>
+              <td><div style="font-weight:500">${esc(u?.displayName||'Unknown')}</div><div style="font-size:.68rem;color:var(--sand-40)">${esc(u?.email||'')}</div></td>
+              <td style="font-size:.72rem;color:var(--sand-60)">${(s.picks||[]).map(p=>p.golferName).join(', ')}</td>
+              <td><span class="badge ${s.status==='scored'?'badge-green':s.status==='confirmed'?'badge-blue':'badge-gray'}">${s.status}</span></td>
+              <td style="font-family:var(--font-m)">${s.totalScore||0}</td>
+              <td style="font-size:.7rem;color:var(--sand-40)">${timeAgo(s.submittedAt)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>`:'<div style="text-align:center;padding:2rem;color:var(--sand-40)">No submissions yet.</div>'}
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// SCORING ENGINE
+// ═══════════════════════════════════════════════════════
+function runScoring(contestId){
+  const subs=DB.get('submissions',[]).filter(s=>s.contestId===contestId);
+  if(!subs.length){toast('No submissions to score','error');return}
+
+  // Simulate tournament results
+  const shuffled=[...GOLFERS].sort(()=>Math.random()-.5);
+  const results=new Map();
+  shuffled.forEach((g,i)=>results.set(g.id,i+1));
+
+  // Score each submission
+  const allSubs=DB.get('submissions',[]);
+  const scoreEntries=[];
+
+  subs.forEach(sub=>{
+    let total=0;
+    (sub.picks||[]).forEach(pick=>{
+      const pos=results.get(pick.golferId)||null;
+      const score=posScore(pos);
+      pick.position=pos;
+      pick.score=score;
+      total+=score;
+    });
+    const idx=allSubs.findIndex(s=>s.id===sub.id);
+    if(idx>-1){allSubs[idx].picks=sub.picks;allSubs[idx].totalScore=total;allSubs[idx].status='scored'}
+    scoreEntries.push({submissionId:sub.id,userId:sub.userId,totalScore:total,contestId});
+  });
+
+  DB.set('submissions',allSubs);
+
+  // Rank
+  scoreEntries.sort((a,b)=>b.totalScore-a.totalScore);
+  const users=DB.get('users',[]);
+  const allScores=DB.get('scores',[]).filter(s=>s.contestId!==contestId);
+
+  scoreEntries.forEach((s,i)=>{
+    const u=users.find(x=>x.id===s.userId);
+    allScores.push({
+      id:uid(),submissionId:s.submissionId,contestId:s.contestId,
+      userId:s.userId,displayName:u?.displayName||'Anonymous',
+      totalScore:s.totalScore,rank:i+1
+    });
+  });
+  DB.set('scores',allScores);
+
+  // Update contest status
+  const contests=DB.get('contests',[]);
+  const ci=contests.findIndex(c=>c.id===contestId);
+  if(ci>-1){contests[ci].status='completed';DB.set('contests',contests)}
+
+  toast(`Scored ${subs.length} submissions!`,'success');
+  navigate('contest',{id:contestId});
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+function esc(s){const d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+function statusLabel(s){return{draft:'Draft',open:'Open for Entries',locked:'Locked',in_progress:'In Progress',completed:'Completed'}[s]||s}
+function fmtDate(iso){try{return new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}catch{return iso}}
+function timeAgo(iso){
+  const diff=Math.floor((new Date(iso)-new Date())/1000);
+  const abs=Math.abs(diff);
+  const units=[
+    {s:31536e3,l:'year'},{s:2592e3,l:'month'},{s:864e3,l:'day'},
+    {s:3600,l:'hour'},{s:60,l:'minute'}
+  ];
+  for(const u of units){
+    if(abs>=u.s){
+      const n=Math.floor(abs/u.s);
+      const word=n+' '+u.l+(n>1?'s':'');
+      return diff>0?'in '+word:word+' ago';
+    }
+  }
+  return 'just now';
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+document.getElementById('yr').textContent=new Date().getFullYear();
+renderNav();
+renderPage();
+
+// Start countdown if on submit page
+const obs=new MutationObserver(()=>{
+  if(document.getElementById('countdown')&&window._submitState){
+    startCountdown(window._submitState.deadline);
+  }
+});
+obs.observe(document.getElementById('app'),{childList:true,subtree:true});
+</script>
+</body>
+</html>
